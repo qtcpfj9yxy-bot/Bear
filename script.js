@@ -3,6 +3,56 @@
 let ac, master, lastDraw=0, key=0;
 function unlock(){try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);}if(ac.state!=='running')ac.resume().catch(()=>{});}catch(e){}}
 ['pointerdown','touchend','keydown','click'].forEach(e=>document.addEventListener(e,unlock,{passive:true,capture:true}));
+
+// Approved crash recordings. Use the existing unlocked Web Audio context.
+const crashFiles = { glitch: 'assets/sfx/glitch-gentle.wav', finale: 'assets/sfx/reality-breaking.wav' };
+const crashBuffers = {};
+let crashTrack = null, crashNode = null, crashGain = null, crashRequest = 0;
+function loadCrashTrack(name) {
+    if (!crashBuffers[name]) crashBuffers[name] = fetch(crashFiles[name])
+        .then(r => { if (!r.ok) throw new Error('SFX HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(b => ac.decodeAudioData(b))
+        .catch(e => { delete crashBuffers[name]; throw e; });
+    return crashBuffers[name];
+}
+function stopCrashTrack() {
+    crashRequest++;
+    if (crashNode && ac) {
+        const now = ac.currentTime;
+        crashGain.gain.cancelScheduledValues(now);
+        crashGain.gain.setTargetAtTime(0, now, .035);
+        try { crashNode.stop(now + .18); } catch (_) {}
+    }
+    crashNode = null; crashGain = null;
+}
+async function playCrashTrack() {
+    if (!ac || ac.state !== 'running' || !crashTrack || crashNode) return;
+    const name = crashTrack, request = ++crashRequest;
+    try {
+        const buffer = await loadCrashTrack(name);
+        if (request !== crashRequest || crashTrack !== name) return;
+        const node = ac.createBufferSource(), gain = ac.createGain();
+        node.buffer = buffer; node.loop = name === 'glitch';
+        gain.gain.setValueAtTime(0, ac.currentTime);
+        gain.gain.linearRampToValueAtTime(1, ac.currentTime + .08);
+        node.connect(gain); gain.connect(ac.destination);
+        crashNode = node; crashGain = gain;
+        node.onended = () => { node.disconnect(); gain.disconnect(); if (crashNode === node) { crashNode = null; crashGain = null; crashTrack = null; } };
+        node.start();
+    } catch (e) { console.warn('ARCHIVE crash audio:', e); }
+}
+window.archiveCrashAudio = name => {
+    stopCrashTrack(); crashTrack = name;
+    if (name) playCrashTrack();
+};
+function prepareCrashAudio() {
+    if (!ac) return;
+    for (const name of Object.keys(crashFiles)) loadCrashTrack(name).catch(() => {});
+    if (ac.state === 'running') playCrashTrack();
+    else ac.resume().then(playCrashTrack).catch(() => {});
+}
+['pointerdown','touchend','keydown','click'].forEach(e => document.addEventListener(e, prepareCrashAudio, {passive:true,capture:true}));
+
 window.archiveSound=function(name){try{if(!ac||ac.state!=='running')return;const t=ac.currentTime;
 function tone(f,e,d,v=.08,type='sine',delay=0){const o=ac.createOscillator(),g=ac.createGain(),s=t+delay;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(e,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+Math.min(.035,d/4));g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(master);o.start(s);o.stop(s+d);}
 function noise(d,v,f,e,delay=0){const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let j=0;j<a.length;j++)a[j]=Math.random()*2-1;const o=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),s=t+delay;o.buffer=b;q.type='bandpass';q.Q.value=.7;q.frequency.setValueAtTime(f,s);q.frequency.exponentialRampToValueAtTime(e,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+d*.15);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(q);q.connect(g);g.connect(master);o.start(s);}
@@ -541,6 +591,7 @@ async function crashSequence() {
     crash.setIntensity(.06);
 
     crash.addWarning("ACCESS DENIED");
+    window.archiveCrashAudio?.("glitch");
 
     chatStatus.textContent = "Error";
 
@@ -652,7 +703,7 @@ async function crashSequence() {
         "NULL_REFERENCE",
         "All this, just for you.",
         "ACCESS DENIED",
-        "07.12.████",
+        "07.12.â–ˆâ–ˆâ–ˆâ–ˆ",
         "MEMORY OVERFLOW",
         "How lucky I am that you found me.",
         "FATAL EXCEPTION"
@@ -679,7 +730,7 @@ async function crashSequence() {
 
     await sleep(700);
 
-    crash.addWarning("H█PPY B██THD█Y.");
+    crash.addWarning("Hâ–ˆPPY Bâ–ˆâ–ˆTHDâ–ˆY.");
 
     await sleep(700);
 
@@ -687,8 +738,12 @@ async function crashSequence() {
 
     await sleep(600);
 
-    window.archiveSound?.("crash");
-    await crash.collapse();
+    window.archiveCrashAudio?.("finale");
+    try {
+        await crash.collapse();
+    } finally {
+        window.archiveCrashAudio?.(null);
+    }
 }
 
 /* =========================
