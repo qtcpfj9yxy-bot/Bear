@@ -7,6 +7,7 @@ function unlock(){try{if(!ac){const A=window.AudioContext||window.webkitAudioCon
 // Approved crash recordings. Use the existing unlocked Web Audio context.
 const crashFiles = { glitch: 'assets/sfx/glitch-gentle.wav', finale: 'assets/sfx/reality-breaking.wav' };
 const crashBuffers = {};
+let glitchRate = 1;
 let crashTrack = null, crashNode = null, crashGain = null, crashRequest = 0;
 function loadCrashTrack(name) {
     if (!crashBuffers[name]) crashBuffers[name] = fetch(crashFiles[name])
@@ -33,6 +34,7 @@ async function playCrashTrack() {
         if (request !== crashRequest || crashTrack !== name) return;
         const node = ac.createBufferSource(), gain = ac.createGain();
         node.buffer = buffer; node.loop = name === 'glitch';
+        node.playbackRate.value = name === 'glitch' ? glitchRate : 1;
         gain.gain.setValueAtTime(0, ac.currentTime);
         gain.gain.linearRampToValueAtTime(1, ac.currentTime + .08);
         node.connect(gain); gain.connect(ac.destination);
@@ -42,8 +44,15 @@ async function playCrashTrack() {
     } catch (e) { console.warn('ARCHIVE crash audio:', e); }
 }
 window.archiveCrashAudio = name => {
+    if (crashTrack === name) return;
     stopCrashTrack(); crashTrack = name;
+    if (name === "glitch") glitchRate = 1;
     if (name) playCrashTrack();
+};
+window.archiveGlitchSpeed = rate => {
+    glitchRate = rate;
+    if (crashTrack === "glitch" && crashNode && ac)
+        crashNode.playbackRate.setTargetAtTime(rate, ac.currentTime, .12);
 };
 function prepareCrashAudio() {
     if (!ac) return;
@@ -600,6 +609,7 @@ async function crashSequence() {
     await reply("Retrying.", 1000);
 
     crash.setIntensity(.12);
+    window.archiveGlitchSpeed?.(1.15);
 
     crash.addWarning("ERR_0x00000007");
 
@@ -617,6 +627,7 @@ async function crashSequence() {
     await reply("Unexpected response.", 1000);
 
     crash.setIntensity(.20);
+    window.archiveGlitchSpeed?.(1.3);
 
     crash.addWarning("UNKNOWN SOURCE");
 
@@ -632,6 +643,7 @@ async function crashSequence() {
     chatStatus.textContent = "Unstable";
 
     crash.setIntensity(.28);
+    window.archiveGlitchSpeed?.(1.45);
 
     crash.addWarning("INVALID RESPONSE");
 
@@ -645,6 +657,7 @@ async function crashSequence() {
     await reply("Access denied.", 800);
 
     crash.setIntensity(.38);
+    window.archiveGlitchSpeed?.(1.6);
 
     crash.addWarning("MEMORY OVERFLOW");
 
@@ -658,6 +671,7 @@ async function crashSequence() {
     await reply("Recovery failed.", 650);
 
     crash.setIntensity(.48);
+    window.archiveGlitchSpeed?.(1.75);
 
     crash.addWarning(
         "How lucky I am that you found me.",
@@ -669,6 +683,7 @@ async function crashSequence() {
     await reply("Retrying.", 500);
 
     crash.setIntensity(.60);
+    window.archiveGlitchSpeed?.(1.9);
 
     chatStatus.textContent = "Critical";
 
@@ -680,6 +695,7 @@ async function crashSequence() {
     await reply("ACCESS DENIED.", 400);
 
     crash.setIntensity(.72);
+    window.archiveGlitchSpeed?.(2.05);
 
     chatInput.placeholder = "ACCESS DENIED";
 
@@ -691,6 +707,7 @@ async function crashSequence() {
     await sleep(1700);
 
     crash.setIntensity(.82);
+    window.archiveGlitchSpeed?.(2.2);
 
     const finalWarnings = [
         "ACCESS DENIED",
@@ -703,7 +720,7 @@ async function crashSequence() {
         "NULL_REFERENCE",
         "All this, just for you.",
         "ACCESS DENIED",
-        "07.12.â–ˆâ–ˆâ–ˆâ–ˆ",
+        "07.12.████",
         "MEMORY OVERFLOW",
         "How lucky I am that you found me.",
         "FATAL EXCEPTION"
@@ -722,6 +739,7 @@ async function crashSequence() {
 
     crash.setIntensity(.92);
 
+    window.archiveCrashAudio?.("finale");
     crash.addWarning("Happy birthday.", true);
 
     await sleep(1800);
@@ -730,7 +748,7 @@ async function crashSequence() {
 
     await sleep(700);
 
-    crash.addWarning("Hâ–ˆPPY Bâ–ˆâ–ˆTHDâ–ˆY.");
+    crash.addWarning("H█PPY B██THD█Y.");
 
     await sleep(700);
 
@@ -738,12 +756,7 @@ async function crashSequence() {
 
     await sleep(600);
 
-    window.archiveCrashAudio?.("finale");
-    try {
-        await crash.collapse();
-    } finally {
-        window.archiveCrashAudio?.(null);
-    }
+    await crash.collapse();
 }
 
 /* =========================
