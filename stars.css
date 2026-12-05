@@ -1,0 +1,640 @@
+
+/* =========================================
+   GLOBAL STAR EXPERIENCE
+   ========================================= */
+
+#star-experience {
+    position: fixed;
+    inset: 0;
+
+    z-index: 2147483647;
+
+    overflow: hidden;
+
+    color: #eee4ef;
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+
+    isolation: isolate;
+}
+
+#star-experience[hidden],
+#star-experience [hidden] {
+    display: none !important;
+}
+
+#star-experience * {
+    box-sizing: border-box;
+}
+
+.star-page {
+    position: absolute;
+    inset: 0;
+
+    overflow: auto;
+
+    scrollbar-width: none;
+}
+
+.star-page::-webkit-scrollbar {
+    display: none;
+}
+
+/* Return button */
+
+.star-return {
+    position: absolute;
+
+    top: max(
+        18px,
+        env(safe-area-inset-top)
+    );
+
+    left: 18px;
+
+    z-index: 100;
+
+    width: 38px;
+    height: 38px;
+
+    border: 1px solid #ffffff40;
+    border-radius: 50%;
+
+    background: #10101c55;
+
+    color: white;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    touch-action: manipulation;
+}
+
+.star-eyebrow {
+    text-align: center;
+
+    font: 10px monospace;
+
+    letter-spacing: 3px;
+
+    color: #e1d3e7;
+}
+
+/* =========================================
+   STAR 001 — MUSIC PLAYER
+   ========================================= */
+
+.music-page,
+.letter-page {
+    background: linear-gradient(
+        150deg,
+        #281b36bb,
+        #0b0913ed
+    );
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.music-player {
+    width: min(100%, 420px);
+
+    margin: auto;
+
+    padding: 75px 28px 40px;
+}
+
+/* Album artwork */
+
+.art {
+    position: relative;
+
+    aspect-ratio: 1;
+
+    margin: 25px 0;
+
+    perspective: 1000px;
+}
+
+.art-inner {
+    position: absolute;
+    inset: 0;
+
+    transform-style: preserve-3d;
+
+    transition: transform .8s;
+}
+
+.art.flipped .art-inner {
+    transform: rotateY(180deg);
+}
+
+.art-face {
+    position: absolute;
+    inset: 0;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    background: linear-gradient(
+        145deg,
+        #686b85,
+        #21192d
+    );
+
+    border: 1px solid #ffffff22;
+}
+
+.art-cover {
+    width: 100%;
+
+    padding: 0;
+
+    color: white;
+
+    cursor: pointer;
+}
+
+.art-cover img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.music-icon,
+.music-play { background: transparent; color: inherit; border: 0; cursor: pointer; }
+
+/* Track information */
+
+.music-track {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+}
+
+.music-track h2 {
+    font-size: 26px;
+}
+
+.music-track p {
+    color: #b4a7bd;
+
+    font-size: 14px;
+}
+
+/* Progress bar */
+
+.music-seek {
+    width: 100%;
+
+    accent-color: #e9d9ec;
+
+    margin-top: 25px;
+}
+
+.music-times,
+.music-controls {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+}
+
+.music-times {
+    font-size: 11px;
+
+    color: #b4a7bd;
+}
+
+/* Playback controls */
+
+.music-controls {
+    margin: 20px 0;
+}
+
+.music-icon {
+    font-size: 23px;
+
+    padding: 10px;
+}
+
+.music-icon.active {
+    color: #ff91b4;
+}
+
+.music-play {
+    width: 60px;
+    height: 60px;
+
+    border: 1px solid #ffffff65;
+    border-radius: 50%;
+
+    font-size: 27px;
+}
+
+/* Personal note */
+
+.music-note {
+    padding: 20px;
+
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+
+    background: #ffffff08;
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.music-note p {
+    margin-top: 12px;
+}
+
+.music-error {
+    font-size: 12px;
+
+    color: #ffb3c8;
+}
+
+/* =========================================
+   STAR 002 — CHRISTMAS LAKESIDE
+   ========================================= */
+
+.lakeside-page {
+    background: #fffdf5;
+
+    overflow: hidden;
+}
+
+.lakeside-canvas {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    background: #fffdf5;
+
+    touch-action: manipulation;
+
+    image-rendering: auto;
+}
+
+/* Keep the portrait scenery proportional
+   when previewing on a desktop. */
+
+@media (min-aspect-ratio: 3/4) {
+
+    .lakeside-canvas {
+        width: auto;
+        height: 100%;
+
+        max-width: 100%;
+
+        aspect-ratio: 420 / 740;
+
+        left: 50%;
+        right: auto;
+
+        transform: translateX(-50%);
+    }
+}
+
+/* Error message */
+
+.scenery-error {
+    position: absolute;
+
+    left: 10%;
+    top: 45%;
+
+    width: 80%;
+
+    padding: 20px;
+
+    background: #fffdf5;
+
+    color: #345719;
+
+    text-align: center;
+
+    font: 13px/1.7 monospace;
+}
+
+/* =========================================
+   STAR 003 — TRIFOLD LETTER
+   ========================================= */
+
+#star-experience .letter-stage {
+    display: block;
+
+    min-height: 100%;
+
+    padding: 0 20px 40px;
+
+    perspective: 1100px;
+}
+
+#star-experience .letter-object {
+    width: min(100%, 340px);
+
+    margin: 0 auto;
+
+    padding-top: max(
+        24px,
+        calc(57dvh - 120px)
+    );
+
+    transform-style: preserve-3d;
+
+    transition: transform .5s;
+
+    animation: descend 1.5s both;
+}
+
+.letter-object.dragging {
+    transition: none !important;
+}
+
+/* Paper structure */
+
+#star-experience .sheet {
+    position: relative;
+
+    transform-style: preserve-3d;
+
+    --panel: 240px;
+
+    height: var(--panel);
+}
+
+#star-experience .panel {
+    position: absolute;
+
+    left: 0;
+
+    width: 100%;
+    height: var(--panel);
+
+    transform-style: preserve-3d;
+
+    transition:
+
+        transform 1.2s
+        cubic-bezier(.3, .7, .2, 1),
+
+        top 1.7s ease;
+}
+
+/* Middle panel */
+
+#star-experience .middle {
+    top: 0;
+}
+
+/* Upper fold */
+
+#star-experience .upper {
+    top: calc(-1 * var(--panel));
+
+    transform-origin: bottom;
+
+    transform: rotateX(180deg);
+
+    z-index: 3;
+}
+
+/* Lower fold */
+
+#star-experience .lower {
+    top: var(--panel);
+
+    transform-origin: top;
+
+    transform: rotateX(-180deg);
+
+    z-index: 2;
+}
+
+/* =========================================
+   IVORY PAPER
+   ========================================= */
+
+#star-experience .face {
+    position: absolute;
+    inset: 0;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    background:
+
+        repeating-linear-gradient(
+            45deg,
+            #a6805010 0 1px,
+            transparent 1px 4px
+        ),
+
+        linear-gradient(
+            120deg,
+            #fff3db,
+            #e9d5b6
+        );
+
+    color: #593e35;
+
+    padding: 24px 22px;
+
+    font: 14px/1.6 Georgia, serif;
+
+    box-shadow:
+        inset 0 0 18px #a77a5330;
+
+    overflow: auto;
+}
+
+#star-experience .face::before {
+    content: "";
+
+    position: absolute;
+    inset: 9px;
+
+    border: 1px solid #a46a6260;
+
+    pointer-events: none;
+}
+
+#star-experience .face p {
+    margin: 0 0 12px;
+}
+
+/* =========================================
+   CRIMSON EXTERIOR
+   ========================================= */
+
+#star-experience .reverse {
+    transform: rotateX(180deg);
+
+    background: linear-gradient(
+        135deg,
+        #a62546,
+        #500c20
+    );
+
+    color: #f4dfc2;
+
+    display: grid;
+
+    place-content: center;
+
+    text-align: center;
+
+    overflow: hidden;
+}
+
+.reverse svg {
+    width: 78px;
+
+    margin: auto;
+}
+
+.upper .reverse {
+    cursor: pointer;
+
+    touch-action: none;
+}
+
+/* =========================================
+   TRIFOLD ANIMATION
+   ========================================= */
+
+#star-experience .sheet.open {
+    height: calc(var(--panel) * 3);
+}
+
+#star-experience
+.letter-object:has(.sheet.open) {
+
+    padding-top: max(
+        24px,
+        calc(57dvh - 360px)
+    );
+
+    transition:
+
+        padding-top 1.7s ease,
+
+        transform .5s;
+}
+
+#star-experience .sheet.open .middle {
+    top: var(--panel);
+}
+
+#star-experience .sheet.open .upper {
+    top: 0;
+
+    transform: rotateX(0);
+
+    transform-origin: bottom;
+}
+
+#star-experience .sheet.open .lower {
+    top: calc(var(--panel) * 2);
+
+    transform: rotateX(0);
+
+    transform-origin: top;
+
+    transition-delay: .5s, 0s;
+}
+
+/* Letter typography */
+
+.letter-opening,
+.letter-signature {
+    color: #8b2944;
+
+    font-style: italic;
+
+    font-size: 16px;
+}
+
+.letter-date {
+    text-align: right;
+
+    font: 10px monospace;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 12px;
+}
+
+.letter-ornament {
+    text-align: center;
+
+    color: #9e5b60;
+
+    margin-bottom: 12px;
+}
+
+/* =========================================
+   LETTER ARRIVAL
+   ========================================= */
+
+@keyframes descend {
+
+    from {
+        opacity: 0;
+
+        translate: 0 -70px;
+    }
+
+    to {
+        opacity: 1;
+
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #star-experience * {
+
+        animation-duration: .01s !important;
+
+        transition-duration: .01s !important;
+
+        transition-delay: 0s !important;
+    }
+}
+#star-experience .music-page{--vm-hue:#789ac7;background:#080b17;isolation:isolate;color:#f5f5f7;padding:76px 24px 36px;}
+.vm-glow,.vm-stars{position:fixed;inset:0;pointer-events:none;z-index:-1}.vm-glow{background:radial-gradient(ellipse at 50% 35%,var(--vm-hue),transparent 68%);opacity:0;transition:opacity 1.2s,background 1s}.vm-active .vm-glow{opacity:.24}.vm-playing .vm-glow{opacity:.56}.vm-stars i{position:absolute;background:white;border-radius:50%}.vm-library,.vm-player{max-width:420px;margin:auto}.vm-library h2,.vm-song h2{font-size:25px;margin:10px 0;font-weight:600}.vm-hint,.vm-song p{font-size:13px;color:#b4bac7}.vm-stack{position:relative;width:min(76%,225px);aspect-ratio:1;padding-bottom:252px;margin:45px auto 0;box-sizing:content-box!important}.vm-sleeve{position:absolute;top:calc(var(--i)*28px);left:0;width:100%;aspect-ratio:1;z-index:var(--i);border:1px solid #ffffff30;border-radius:2px;padding:0;overflow:hidden;box-shadow:0 -3px 9px #0006;transition:transform .45s,filter .4s;color:white;cursor:pointer}.vm-sleeve.selected{transform:translateY(-19px);filter:brightness(1.22)}.vm-sleeve img,.vm-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vm-sleeve b{position:absolute;top:0;left:0;right:0;text-align:left;padding:5px 8px;font-size:10px;background:linear-gradient(#0009,transparent);font-weight:500}.vm-sleeve.selected b:after{content:'▶';float:right}.vm-player button{background:none;border:0;color:inherit;cursor:pointer}.vm-back{font-size:13px}.vm-assembly{position:relative;width:65%;max-width:260px;aspect-ratio:1;margin:65px auto 65px 4%;transform:rotate(-5deg)}.vm-cover{position:absolute;inset:0;overflow:hidden;box-shadow:0 12px 35px #0009;display:grid;place-items:center}.vm-disc{position:absolute;inset:1%;border-radius:50%;background:repeating-radial-gradient(circle,#16171b 0px,#35363c 1px,#111217 3px,#18191d 4px);transform:translateX(47%);animation:vm-out 1.2s ease both}.vm-label{position:absolute;inset:33%;border-radius:50%;background:conic-gradient(var(--vm-hue),#e3e0d7,var(--vm-hue));animation:vm-spin 4s linear infinite;animation-play-state:paused}.vm-playing .vm-label{animation-play-state:running}.vm-label:after{content:'';position:absolute;inset:44%;background:#111;border-radius:50%}@keyframes vm-spin{to{transform:rotate(360deg)}}@keyframes vm-out{from{transform:translateX(0)}to{transform:translateX(47%)}}.vm-song,.vm-times,.vm-controls{display:flex;justify-content:space-between;align-items:center}.vm-song h2{margin:0}.vm-song p{margin:5px 0}.vm-fav{font-size:30px}.vm-seek{width:100%;height:4px;margin-top:25px;accent-color:white}.vm-times{font-size:11px;color:#aeb4c3;margin-top:8px}.vm-controls{margin:18px 0 25px}.vm-controls button{font-size:23px;min-width:32px}.vm-controls .vm-play{width:64px;height:64px;border-radius:50%;background:#f5f5f5;color:#080b17;font-size:27px}.vm-controls .on{color:var(--vm-hue)}.vm-error{font-size:12px;color:#e6b5b5;overflow-wrap:anywhere}
+
+@property --vm-hue { syntax: "<color>"; inherits: true; initial-value: #789ac7; }
+#star-experience .music-page { transition: --vm-hue .8s ease; }
+.vm-preview .vm-glow { opacity: .48; }
+
+@property --vm-hue { syntax: "<color>"; inherits: true; initial-value: #789ac7; }
+#star-experience .music-page { transition: --vm-hue .85s ease; }
+.vm-glow { transition: opacity 1.2s ease; }
+
+.wish-page{background:radial-gradient(ellipse at 50% 65%,#21172e,#080713 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:65px 20px 20px;color:#eee4ef;text-align:center;gap:10px}.wish-sky{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff8 1px,transparent 1.5px),radial-gradient(circle,#c9c7ff66 1px,transparent 1.5px);background-size:71px 89px,113px 137px;background-position:17px 31px,43px 11px}.wish-heading,.wish-tools,.wish-form,.wish-canvas{position:relative}.wish-heading{font:400 25px Georgia;margin:0}.wish-canvas{width:min(80vw,40dvh,340px);aspect-ratio:1;touch-action:none;flex-shrink:0}.wish-tools,.wish-form{width:min(90%,340px)}.wish-colors{display:flex;justify-content:center;gap:13px;margin:10px}.wish-page button,.wish-popup button{background:#ffffff10;color:inherit;border:1px solid #ffffff30;border-radius:8px;padding:9px 14px;margin:4px;cursor:pointer}.wish-colors button{width:20px;height:20px;padding:0;border-radius:50%;margin:0}.wish-colors .selected{outline:1px solid white;outline-offset:4px}.wish-width{width:85%;accent-color:#b9b0ff}.wish-text{width:100%;height:70px;background:#ffffff09;color:white;border:1px solid #ffffff30;border-radius:8px;padding:10px;resize:none}.wish-form p,.wish-status{font-size:11px;color:#b7b2c9}.archive-wish{position:absolute;z-index:8;width:80px;height:80px;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer}.archive-wish img{width:100%;height:100%;object-fit:contain;pointer-events:none}.wish-float img{animation:wishFloat 6s ease-in-out infinite alternate}@keyframes wishFloat{to{transform:translate(5px,-9px)}}.wish-popup{position:absolute;z-index:30;bottom:15%;left:10%;right:10%;padding:18px;background:#171329f5;border:1px solid #ffffff30;border-radius:12px;color:white;text-align:center;overflow-wrap:anywhere;white-space:pre-wrap}.wish-popup p{max-height:35vh;overflow:auto}
+
+/* Saved wishes share the galaxy disk and its camera projection. */
+.galaxy-disk .archive-wish{pointer-events:auto;touch-action:manipulation;}
+.galaxy-disk .archive-wish:disabled{pointer-events:none;}
+.galaxy-disk .wish-float img{animation:none;}

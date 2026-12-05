@@ -1,0 +1,556 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body {
+    background: #02060E;
+    color: #F2E8E9;
+    font-family: "Courier New", monospace;
+    min-height: 100dvh;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at bottom right,
+        #C50337 0%,
+        #450018 35%,
+        #02060E 80%
+    );
+    animation: breathe 8s ease-in-out infinite;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@keyframes breathe {
+    0%, 100% { opacity: .2; }
+    50% { opacity: .65; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes messageArrival {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* INSTALL SCREEN */
+
+#install-screen {
+    min-height: 100dvh;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 15px;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#install-screen h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+
+#install-screen p {
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+#install-screen h1 span,
+#install-screen p span {
+    color: #C50337;
+}
+
+.instructions {
+    border-left: 2px solid #C50337;
+    padding-left: 15px;
+    margin-top: 20px;
+}
+
+#install-screen h1,
+#install-screen > p,
+.instructions,
+.instructions p {
+    animation: fadeInUp .8s ease both;
+}
+
+#install-screen h1 {
+    animation-delay: .2s;
+}
+
+#install-screen > p:nth-of-type(1) {
+    animation-delay: .5s;
+}
+
+#install-screen > p:nth-of-type(2) {
+    animation-delay: .8s;
+}
+
+.instructions {
+    animation-delay: 1.1s;
+}
+
+.instructions p:nth-child(1) {
+    animation-delay: 1.4s;
+}
+
+.instructions p:nth-child(2) {
+    animation-delay: 1.7s;
+}
+
+.instructions p:nth-child(3) {
+    animation-delay: 2s;
+}
+
+.instructions p:nth-child(4) {
+    animation-delay: 2.3s;
+}
+
+/* TERMINAL */
+
+#terminal {
+    height: 100dvh;
+    padding: 20px;
+    padding-top: max(20px, env(safe-area-inset-top));
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: #C50337;
+}
+
+#terminal::-webkit-scrollbar {
+    display: none;
+}
+
+#log {
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* CHAT INTERFACE */
+
+#chat-screen {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top);
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.chat-header {
+    flex-shrink: 0;
+    text-align: center;
+    padding: 20px;
+    border-bottom: 1px solid rgba(197, 3, 55, .25);
+}
+
+.chat-header h2 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #F2E8E9;
+}
+
+.chat-header span {
+    font-size: 11px;
+    color: #C50337;
+}
+
+#chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: none;
+}
+
+#chat-messages::-webkit-scrollbar {
+    display: none;
+}
+
+.message {
+    width: fit-content;
+    max-width: 80%;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    animation: messageArrival .35s ease both;
+}
+
+.message.bot {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, .08);
+    color: #F2E8E9;
+    border-bottom-left-radius: 4px;
+}
+
+.message.user {
+    align-self: flex-end;
+    background: #C50337;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.message.typing {
+    color: #92848B;
+    font-size: 18px;
+    letter-spacing: 4px;
+    align-self: flex-start;
+}
+
+.message.system {
+    max-width: 100%;
+    color: #C50337;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    padding: 5px;
+}
+
+#chat-form {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 15px;
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+}
+
+#chat-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(197, 3, 55, .4);
+    border-radius: 25px;
+    padding: 12px 16px;
+    color: #F2E8E9;
+    font-size: 16px;
+    outline: none;
+}
+
+#chat-input::placeholder {
+    color: #92848B;
+}
+
+#chat-form button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #C50337;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+#chat-input:disabled,
+#chat-form button:disabled {
+    opacity: .45;
+}
+
+.retrieval-log {
+    flex-shrink: 0;
+    padding: 12px;
+    color: #C50337;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-left: 1px solid #C50337;
+}
+
+/* CIPHER */
+
+.cipher-card {
+    width: 100%;
+    max-width: 360px;
+    flex-shrink: 0;
+    align-self: center;
+    padding: 18px;
+    border: 1px solid rgba(197, 3, 55, .5);
+    border-radius: 14px;
+    background: #10070D;
+    font-family: "Courier New", monospace;
+    animation: messageArrival .5s ease both;
+}
+
+.cipher-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #49202D;
+    color: #E45A7E;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.cipher-status {
+    color: #92848B;
+}
+
+.cipher-text {
+    padding: 24px 0 15px;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.7;
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+}
+
+.cipher-key {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #92848B;
+    margin-bottom: 20px;
+}
+
+.cipher-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cipher-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid #49202D;
+    border-radius: 8px;
+    color: #F2E8E9;
+    font-size: 16px;
+    outline: none;
+}
+
+.cipher-form button {
+    width: 100%;
+    padding: 12px;
+    background: #C50337;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.cipher-hint {
+    min-height: 12px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #FF527C;
+}
+
+.cipher-card.unlocked {
+    border-color: #D69AAC;
+}
+
+.cipher-card.unlocked .cipher-text {
+    font-size: 17px;
+    letter-spacing: 0;
+    color: #F2D9E3;
+}
+
+.cipher-card.unlocked .cipher-status {
+    color: #D69AAC;
+}
+
+.cipher-sender {
+    font-size: 10px;
+    color: #92848B;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+/* BOUQUET */
+
+#binary-bouquet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: 9999;
+    overflow: hidden;
+    pointer-events: none;
+    font-family: "Courier New", monospace;
+}
+
+#binary-bouquet canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.bouquet-caption {
+    position: absolute;
+    bottom: max(13%, calc(env(safe-area-inset-bottom) + 35px));
+    left: 0;
+    width: 100%;
+    padding: 0 20px;
+    text-align: center;
+    color: #E5CFF5;
+    font-size: 13px;
+    line-height: 1.8;
+    letter-spacing: .5px;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+    pointer-events: none;
+}
+
+/* FLOWER LETTERS */
+
+.flower-letter {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    width: min(88vw, 380px);
+    max-height: 80dvh;
+    margin: auto;
+    padding: 28px;
+    border: 1px solid #A27B96;
+    border-radius: 12px;
+    background: #160E18;
+    color: #F2E8E9;
+    overflow-y: auto;
+    font-family: Georgia, serif;
+    box-shadow: 0 0 40px rgba(185, 154, 255, .15);
+}
+
+.flower-letter::backdrop {
+    background: rgba(8, 5, 12, .75);
+    backdrop-filter: blur(5px);
+}
+
+.flower-letter h3 {
+    font-size: 18px;
+    font-weight: normal;
+    margin-bottom: 22px;
+}
+
+.flower-letter p {
+    font-size: 15px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 24px;
+}
+
+.flower-letter button {
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid #A27B96;
+    border-radius: 6px;
+    color: #F2E8E9;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+/* MOBILE */
+
+@media screen and (max-width: 600px) {
+
+    #install-screen {
+        padding: 24px;
+    }
+
+    .chat-header {
+        padding: 14px;
+    }
+
+    #chat-messages {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .message {
+        max-width: 76%;
+        padding: 10px 13px;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .message.system {
+        max-width: 100%;
+        font-size: 10px;
+    }
+
+    #chat-form {
+        padding: 10px 12px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .cipher-card {
+        max-width: 310px;
+        padding: 15px;
+    }
+
+    .cipher-text {
+        font-size: 17px;
+    }
+
+    .bouquet-caption {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    body::before {
+        animation: none;
+        opacity: .4;
+    }
+
+    #install-screen *,
+    .message,
+    .cipher-card {
+        animation: none !important;
+    }
+}
