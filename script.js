@@ -35,24 +35,23 @@ function scroll(){messages.scrollTop=messages.scrollHeight;}
 function add(text,who='bot'){const el=document.createElement('div');el.className='message '+who;el.textContent=text;messages.append(el);scroll();if(who==='bot')sound('message');if(who==='user')sound('sent');return el;}
 async function reply(text){const dots=add('','typing');dots.innerHTML='<i></i><i></i><i></i>';await sleep(Math.min(1900,650+text.length*18));dots.remove();add(text);}
 function lock(v){busy=v;form.querySelector('button').disabled=v;}
-function attachment(){if(document.querySelector('.gift-file'))return;const b=document.createElement('button');b.className='gift-file';b.innerHTML='<span class="file-icon">▤</span><span><strong>something_for_you.zip</strong><small>Protected file · Tap to open</small></span>';b.onclick=()=>{if(!busy&&!finished)showCipher();};messages.append(b);sound('message');scroll();}
+function attachment(){if(document.querySelector('.gift-file'))return;const b=document.createElement('button');b.className='gift-file';b.innerHTML='<span class="file-icon" style="font-family: Apple Color Emoji, sans-serif">📄</span><span><strong>something_for_you.zip</strong><small>Protected file · Tap to open</small></span>';b.onclick=()=>{if(!busy&&!finished)showCipher();};messages.append(b);sound('message');scroll();}
 let identityQuestions=0, extraChats=0;
 async function respond(text){
  const s=text.toLowerCase().replace(/[’‘]/g,"'");
  const tired=/tired|sleepy|exhaust|rough|stress|bad|awful|terrible|sad/.test(s);
  const good=/\b(good|great|nice|fun|amazing|okay|fine|alright)\b/.test(s);
  if(/who (are|r) (you|u)|who.s this|who is this|who dis|your name|ur name/.test(s)){
-  await reply(['just someone passing by :)','a little mystery never hurt','u can call me a random number for now'][Math.min(identityQuestions++,2)]);
-  await reply(['did i catch u at a bad time?','how was ur day though?','did u get any time to relax?','what did u get up to today?','anything ure looking forward to?','any birthday plans?','wanna see something?'][Math.min(stage,6)]);return;
+  await reply(['just a random number for now lol','keeping that a mystery :)','nothing to worry about, just a little birthday surprise'][Math.min(identityQuestions++,2)]);
+  if(stage===0){stage=1;await reply('anyway, how was ur day?');}
+  else if(stage>=3&&!document.querySelector('.gift-file')){stage=4;await reply('actually, this is what i wanted to send u');attachment();}
+  return;
  }
- if(stage===0){stage++;await reply(tired?'ahh, won’t keep u up too long': 'ahh good, caught u at the right time');await reply('how was ur day?');}
- else if(stage===1){stage++;await reply(tired?'ahh, sounds like a long day':good?'aw, glad to hear that':'mm, i see');await reply('did u get any time to relax at least?');}
- else if(stage===2){stage++;await reply(/no|not really|busy/.test(s)?'hope u get a little time to urself soon':'that sounds nice actually');await reply('what did u get up to today?');}
- else if(stage===3){stage++;await reply(/work|study|class|school/.test(s)?'sounds like u had quite a bit going on':/nothing|sleep|rest/.test(s)?'sometimes those are the nicest days':'ahh okay okay');await reply('anything ure looking forward to this week?');}
- else if(stage===4){stage++;await reply(/nothing|nope|not really|idk/.test(s)?'fair enough, no need to have everything planned out':'hope it goes well for u :)');await reply('any plans for ur birthday?');}
- else if(stage===5){stage++;await reply(/nothing|nope|not really|^no$/.test(s)?'a quiet birthday sounds nice too':'hope u have a lovely time');await reply('oh btw, happy birthday :)');await reply('wanna see something?');}
- else if(stage===6){if(/^(no|not now|later|wait)\b/.test(s)&&extraChats++<2){await reply('no rush at all');await reply('just tell me when ure ready');return;}stage++;await reply('made a little something for u');attachment();await reply('there’s a little puzzle first, have fun figuring it out :)');}
- else{await reply(/hint|help|cipher|code|password/.test(s)?'try shifting the letters back by three':/thank|thanks|cute/.test(s)?'hope it makes ur day a little nicer :)':/what|file|open/.test(s)?'tap the file whenever ure ready':'no rush, take ur time');}
+ if(stage===0){stage=1;await reply(tired?'ahh sorry, won’t keep u up too long':'oh good lol');await reply('how was ur day?');}
+ else if(stage===1){stage=2;await reply(tired?'ahh, sounds like a long day':good?'aw good, glad to hear that':/nothing|boring/.test(s)?'some days are just like that lol':'ahh okay okay');await reply(tired?'hope u get some proper rest tonight': 'hope today turns out to be a nice one too');await reply('also, happy birthday :)');}
+ else if(stage===2){stage=3;await reply(/thank|thx|ty\b/.test(s)?'ofc :)':/how.*know/.test(s)?'a little bird told me lol':/what|why/.test(s)?'just wanted to do something nice for ur birthday':'hehe');await reply('i actually have a little something for u');}
+ else if(stage===3){if(/^(no|not now|later|wait)\b/.test(s)&&extraChats++<2){await reply('oh okay, no rush');return;}stage=4;await reply('here, gonna leave this with u');attachment();await reply('there’s a little puzzle inside btw');await reply('have fun figuring it out :)');}
+ else{await reply(/hint|help|cipher|code|password/.test(s)?'try shifting the letters back by three':/thank|thanks|cute/.test(s)?'hope it makes ur day a little nicer :)':/what|file|open/.test(s)?'just tap the file whenever ure ready':'take ur time :)');}
 }
 form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||busy||finished)return;input.value='';add(text,'user');lock(true);try{await respond(text);}finally{if(!finished)lock(false);}});
 function showCipher(){if(document.querySelector('.gift-modal'))return;const modal=document.createElement('div');modal.className='gift-modal';modal.innerHTML=`<section><button class="gift-close" aria-label="Close">×</button><div class="gift-lock" style="font-family: Apple Color Emoji, sans-serif; font-size:42px">📄</div><h2>Protected file</h2><p>Decode the message to open your gift.</p><div class="gift-code">KRZ OXFNB L DP WKDW BRX IRXQG PH</div><p>Caesar cipher · Key: 03</p><form><input aria-label="Decoded message" placeholder="Enter decoded message" autocomplete="off" autocorrect="off"><button type="submit">Open file</button><small aria-live="polite"></small></form></section>`;document.body.append(modal);modal.querySelector('.gift-close').onclick=()=>modal.remove();let tries=0;modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');if(norm(modal.querySelector('input').value)!==norm(key)){modal.querySelector('small').textContent=++tries===1?'not quite, try again :)':tries===2?'shift each letter three places backward':'KRZ becomes HOW. OXFNB becomes LUCKY.';return;}if(finished)return;finished=true;lock(true);modal.remove();sound('unlock');await reply('there u go :)');await snowfall();};}
