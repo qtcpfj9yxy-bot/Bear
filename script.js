@@ -36,22 +36,31 @@ function add(text,who='bot'){const el=document.createElement('div');el.className
 async function reply(text){const dots=add('','typing');dots.innerHTML='<i></i><i></i><i></i>';await sleep(Math.min(1900,650+text.length*18));dots.remove();add(text);}
 function lock(v){busy=v;form.querySelector('button').disabled=v;}
 function attachment(){if(document.querySelector('.gift-file'))return;const b=document.createElement('button');b.className='gift-file';b.innerHTML='<span class="file-icon" style="font-family: Apple Color Emoji, sans-serif">📄</span><span><strong>something_for_you.zip</strong><small>Protected file · Tap to open</small></span>';b.onclick=()=>{if(!busy&&!finished)showCipher();};messages.append(b);sound('message');scroll();}
-let identityQuestions=0, extraChats=0;
+let identityQuestions=0, hintCount=0, salad=false, askedPassword=0;
 async function respond(text){
  const s=text.toLowerCase().replace(/[’‘]/g,"'");
- const tired=/tired|sleepy|exhaust|rough|stress|bad|awful|terrible|sad/.test(s);
- const good=/\b(good|great|nice|fun|amazing|okay|fine|alright)\b/.test(s);
- if(/who (are|r) (you|u)|who.s this|who is this|who dis|your name|ur name/.test(s)){
-  await reply(['just a random number for now lol','keeping that a mystery :)','nothing to worry about, just a little birthday surprise'][Math.min(identityQuestions++,2)]);
-  if(stage===0){stage=1;await reply('anyway, how was ur day?');}
-  else if(stage>=3&&!document.querySelector('.gift-file')){stage=4;await reply('actually, this is what i wanted to send u');attachment();}
-  return;
+ const say=async (...lines)=>{for(const line of lines)await reply(line);};
+ const has=re=>re.test(s);
+ if(has(/scam|spam|phishing/)){await say('NOOO ofc not');return;}
+ if(has(/how.*(number|contact)|where.*(number|contact)|who.*gave/)){await say('a little birdie told me');return;}
+ if(stage>=4){
+  if(salad&&has(/serious|fr|for real|really/)){salad=false;await say('I am :)');return;}
+  if(has(/what.*(caesar|cipher)|what.*decipher/)){salad=true;await say('a salad.');return;}
+  if(has(/password|passcode|answer|tell me the code/)&&!has(/hint/)){if(askedPassword++===0)await say('HELL NAH GO ASK UR GF FOR IT');else await say('shift the letters back by 3');return;}
+  if(has(/hint|help|stuck|how|can.t|doesn.t work|wrong|confus|idk/)){const hints=['shift each letter back by three','U R D U M B','KRZ becomes HOW','OXFNB becomes LUCKY','try decoding one word at a time :)'];await say(hints[Math.min(hintCount++,hints.length-1)]);return;}
+  if(has(/what.*(letter|file|inside)|what is it/)){await say('Just decipher it.');return;}
+  if(has(/later|not now|busy|wait/)){await say('okay okay, take ur time');return;}
+  if(has(/thank|thx/)){await say('hehe :)');return;}
+  await say('just open it.');return;
  }
- if(stage===0){stage=1;await reply(tired?'ahh sorry, won’t keep u up too long':'oh good lol');await reply('how was ur day?');}
- else if(stage===1){stage=2;await reply(tired?'ahh, sounds like a long day':good?'aw good, glad to hear that':/nothing|boring/.test(s)?'some days are just like that lol':'ahh okay okay');await reply(tired?'hope u get some proper rest tonight': 'hope today turns out to be a nice one too');await reply('also, happy birthday :)');}
- else if(stage===2){stage=3;await reply(/thank|thx|ty\b/.test(s)?'ofc :)':/how.*know/.test(s)?'a little bird told me lol':/what|why/.test(s)?'just wanted to do something nice for ur birthday':'hehe');await reply('i actually have a little something for u');}
- else if(stage===3){if(/^(no|not now|later|wait)\b/.test(s)&&extraChats++<2){await reply('oh okay, no rush');return;}stage=4;await reply('here, gonna leave this with u');attachment();await reply('there’s a little puzzle inside btw');await reply('have fun figuring it out :)');}
- else{await reply(/hint|help|cipher|code|password/.test(s)?'try shifting the letters back by three':/thank|thanks|cute/.test(s)?'hope it makes ur day a little nicer :)':/what|file|open/.test(s)?'just tap the file whenever ure ready':'take ur time :)');}
+ if(identityQuestions<3 && has(/who.*(this|you|u\b|dis)|your name|ur name|do i know|know (you|u\b)/)){
+  const lines=['hehe someone :) doesn’t matter',"persee...but that's not why I'm here right now","say I'm a delivery guy?"];
+  await say(lines[Math.min(identityQuestions++,2)]);stage=Math.max(stage,Math.min(identityQuestions,3));return;
+ }
+ if(stage===0){stage=1;if(has(/sleeping|not awake|^no\b/))await say('Haha funny. I see you boy 👀');else if(has(/tired|sleepy/))await say('ohh okay, won’t take long');else await say('hehe someone :) doesn’t matter');return;}
+ if(stage===1){stage=2;await say("persee...but that's not why I'm here right now");return;}
+ if(stage===2){stage=3;await say("say I'm a delivery guy?");return;}
+ if(stage===3){stage=4;await say('SHHH! Just listen','I have a letter for you.');attachment();await say('just open it.');return;}
 }
 form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||busy||finished)return;input.value='';add(text,'user');lock(true);try{await respond(text);}finally{if(!finished)lock(false);}});
 function showCipher(){if(document.querySelector('.gift-modal'))return;const modal=document.createElement('div');modal.className='gift-modal';modal.innerHTML=`<section><button class="gift-close" aria-label="Close">×</button><div class="gift-lock" style="font-family: Apple Color Emoji, sans-serif; font-size:42px">📄</div><h2>Protected file</h2><p>Decode the message to open your gift.</p><div class="gift-code">KRZ OXFNB L DP WKDW BRX IRXQG PH</div><p>Caesar cipher · Key: 03</p><form><input aria-label="Decoded message" placeholder="Enter decoded message" autocomplete="off" autocorrect="off"><button type="submit">Open file</button><small aria-live="polite"></small></form></section>`;document.body.append(modal);modal.querySelector('.gift-close').onclick=()=>modal.remove();let tries=0;modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');if(norm(modal.querySelector('input').value)!==norm(key)){modal.querySelector('small').textContent=++tries===1?'not quite, try again :)':tries===2?'shift each letter three places backward':'KRZ becomes HOW. OXFNB becomes LUCKY.';return;}if(finished)return;finished=true;lock(true);modal.remove();sound('unlock');await reply('there u go :)');await snowfall();};}
@@ -69,4 +78,4 @@ async function snowfall(){
  ctx.textAlign='center';ctx.textBaseline='middle';for(const f of flakes){if(t<f.born)continue;const age=Math.min(t,7.5)-f.born;const x=f.x*w+Math.sin(age*.65+f.p)*12;const y=((f.y+age*f.v)%1.12)*h;const yy=y<0?y+h*1.12:y;const drift=Math.max(0,t-7.5)*f.depth*2;const alpha=smooth(f.born,f.born+.7,t)*(.35+f.depth*.55)*(1-reveal);const shade=Math.round(160+95*dark);ctx.fillStyle=`rgba(${shade},${Math.min(255,shade+12)},${Math.min(255,shade+25)},${alpha})`;ctx.font=`${f.r*(1-dark)+5*dark}px monospace`;ctx.fillText(f.ch,x,yy+drift);}
  if(t>=8&&!launched){launched=true;chat.hidden=true;window.startGalaxyPreview?.();}c.style.opacity=String(1-reveal);if(t<13)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});window.removeEventListener('resize',resize);c.remove();
 }
-const params=new URLSearchParams(location.search);document.getElementById('install-screen').hidden=true;document.getElementById('terminal').hidden=true;if(!params.has('galaxy')){chat.hidden=false;messages.innerHTML='<div class="chat-date">iMessage<br>Today</div>';if(params.has('snow')||params.has('crash')||params.has('bouquet')){finished=true;lock(true);snowfall();}else if(params.has('cipher')){attachment();showCipher();}else{lock(true);reply('hey, ure up?').finally(()=>lock(false));}}
+const params=new URLSearchParams(location.search);document.getElementById('install-screen').hidden=true;document.getElementById('terminal').hidden=true;if(!params.has('galaxy')){chat.hidden=false;messages.innerHTML='<div class="chat-date">iMessage<br>Today</div>';if(params.has('snow')||params.has('crash')||params.has('bouquet')){finished=true;lock(true);snowfall();}else if(params.has('cipher')){stage=4;attachment();showCipher();}else{lock(true);reply('hey, ure up?').finally(()=>lock(false));}}
