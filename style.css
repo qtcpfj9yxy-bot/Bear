@@ -564,3 +564,11 @@ body::before {
 .chat-header:before { content:''; background:radial-gradient(circle at 50% 34%,white 0 16%,transparent 17%),radial-gradient(ellipse at 50% 86%,white 0 33%,transparent 34%),linear-gradient(#b8bec8,#858d9c); }
 
 .ascii-lock{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#050611;color:#e5e8ff;font:14px/1.6 monospace;animation:lock-in .45s ease both;overflow:auto}.ascii-lock section{width:min(100%,360px);text-align:center;padding:24px 18px;border:1px solid #64658b;background:#0c0d1c}.ascii-lock pre{font:16px/1.15 monospace;color:#b7b8ef;margin:0 auto 24px;white-space:pre}.ascii-label{letter-spacing:2px;color:#b7b8ef}.ascii-lock p{margin:12px 0 20px}.ascii-lock form{display:grid;gap:10px;text-align:left}.ascii-lock input,.ascii-lock button{font:16px monospace;padding:12px;color:#e5e8ff;background:#101222;border:1px solid #64658b;border-radius:0;width:100%}.ascii-lock button{cursor:pointer;text-align:center}.ascii-lock .ask-hint{margin-top:12px;font-size:12px;color:#b7b8ef}@keyframes lock-in{from{opacity:0}to{opacity:1}}
+
+/* Direct entry and breathing blue chat hue */
+#install-screen { display: none !important; }
+#chat-screen { isolation: isolate; background: #fff; }
+#chat-screen::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at bottom right, #75baff 0%, #c7e4ff 35%, transparent 80%); animation: breathe 8s ease-in-out infinite; }
+#chat-form { background: transparent; }
+.chat-header { background: rgba(247,247,248,.92); }
+@media (prefers-reduced-motion: reduce) { #chat-screen::before { animation: none; opacity: .35; } }
