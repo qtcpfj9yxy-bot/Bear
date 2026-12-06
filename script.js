@@ -29,7 +29,7 @@ case 'paper':noise(.65,.13,1300,500);noise(.5,.1,2400,800,.4);noise(.35,.09,1800
 const chat = document.getElementById('chat-screen'), messages = document.getElementById('chat-messages'), form = document.getElementById('chat-form'), input = document.getElementById('chat-input');
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 let stage=0,busy=false,finished=false;
-const key='How lucky I am that you found me.';
+const key='LUCKYTOHAVEYOU';
 function sound(name){window.archiveSound?.(name);}
 function scroll(){messages.scrollTop=messages.scrollHeight;}
 function add(text,who='bot'){const el=document.createElement('div');el.className='message '+who;el.textContent=text;messages.append(el);scroll();if(who==='bot')sound('message');if(who==='user')sound('sent');return el;}
