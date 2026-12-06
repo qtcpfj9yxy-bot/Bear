@@ -1,3 +1,4 @@
+
 (() => {
     "use strict";
 
@@ -15,7 +16,7 @@
     const ASCII_INTERVAL = 12;
 
     const captionText =
-        "surpriseee! The whole universe just for you~";
+        "surpriseee! Find my three brightest stars baby <3";
 
     const terminalText = "Happy birthday <3";
 
