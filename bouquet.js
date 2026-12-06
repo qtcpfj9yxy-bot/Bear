@@ -2,10 +2,6 @@
 (() => {
     "use strict";
 
-    /* =====================================
-       CONFIGURATION
-       ===================================== */
-
     const GALAXY_PARTICLES = 14500;
     const BACKGROUND_STARS = 650;
     const TWINKLING_STARS = 32;
@@ -26,7 +22,7 @@
 
     const random = Math.random;
 
-    const ascii = "01#%&@/\\<>[]{}$!?+=░▒▓█";
+    const ascii = "01#%&@/\\<>[]{}$!?+███";
 
     const errors = [
         "ACCESS DENIED",
@@ -122,10 +118,6 @@
                     : char
         ).join("");
     }
-
-    /* =====================================
-       GALAXY STYLES
-       ===================================== */
 
     const style = document.createElement("style");
 
@@ -405,10 +397,6 @@
 
     document.head.appendChild(style);
 
-    /* =====================================
-       BACKGROUND ASCII STARS
-       ===================================== */
-
     function createBackgroundStars(scene) {
 
         const canvas = document.createElement("canvas");
@@ -558,10 +546,6 @@
             twinkles.appendChild(star);
         }
     }
-
-    /* =====================================
-       GENERATE MILKY WAY
-       ===================================== */
 
     function generateGalaxy() {
 
@@ -777,7 +761,6 @@
         };
     }
 
-    // Cache crisp glyphs at multiple resolutions instead of rasterizing text every frame.
     const glyphs = new Map();
     function glyph(p, pixels) {
         const size = pixels <= 8 ? 8 : pixels <= 16 ? 16 : pixels <= 32 ? 32 : pixels <= 64 ? 64 : pixels <= 128 ? 128 : 256;
@@ -879,7 +862,6 @@
 
         ctx.globalAlpha = 1;
 
-        // Wishes are world-space sprites, not HTML artwork.
         for (const wish of wishParticles) {
             const q = project(wish.x, wish.y, wish.z);
             if (!q || wish.launching || !wish.image.complete || !wish.image.naturalWidth) continue;
@@ -892,7 +874,6 @@
             ctx.restore();
         }
 
-        // Feather the entire canvas, including particles and nebula glow.
         ctx.save();
         ctx.globalCompositeOperation = "destination-in";
         const edge = Math.min(width, height) / 2;
@@ -928,11 +909,6 @@
         reset
     };
 }
-
-
-/* =====================================
-   INTERACTIVE 3D GALAXY SCENE
-   ===================================== */
 
 function createGalaxyScene(root, points) {
 
@@ -980,11 +956,6 @@ function createGalaxyScene(root, points) {
 
     const lerp = (a, b, t) =>
         a + (b - a) * t;
-
-
-    /* =====================================
-       UPDATE STAR PROJECTION
-       ===================================== */
 
     function updateStars() {
         for (const wish of renderer.wishParticles) {
@@ -1036,11 +1007,6 @@ function createGalaxyScene(root, points) {
         });
     }
 
-
-    /* =====================================
-       RESTORE CAMERA
-       ===================================== */
-
     scene.archiveAddWish = function(item) {
         const n = renderer.wishParticles.length;
         const angle = n * 2.399963 + .8;
@@ -1088,11 +1054,6 @@ function createGalaxyScene(root, points) {
 
         updateStars();
     }
-
-
-    /* =====================================
-       TRUE 3D ORBITAL APPROACH
-       ===================================== */
 
     function enterOrbit(index, callback) {
 
@@ -1207,11 +1168,6 @@ function createGalaxyScene(root, points) {
             requestAnimationFrame(animate);
     }
 
-
-    /* =====================================
-       RESTORE ORIGINAL GALAXY
-       ===================================== */
-
     function restoreGalaxy() {
 
         resetCamera();
@@ -1242,11 +1198,6 @@ function createGalaxyScene(root, points) {
         activeStar = null;
     }
 
-
-    /* =====================================
-       ERROR HANDLING
-       ===================================== */
-
     function showLoadError(message) {
 
         const oldError = scene.querySelector(
@@ -1265,11 +1216,6 @@ function createGalaxyScene(root, points) {
 
         setTimeout(() => error.remove(), 5000);
     }
-
-
-    /* =====================================
-       OPEN STAR EXPERIENCE
-       ===================================== */
 
     function openExperience(index) {
 
@@ -1335,11 +1281,6 @@ function createGalaxyScene(root, points) {
         });
     }
 
-
-    /* =====================================
-       ORIGINAL SPECIAL STARS
-       ===================================== */
-
     specialStars.forEach((data, index) => {
 
         const star = document.createElement("button");
@@ -1391,12 +1332,6 @@ function createGalaxyScene(root, points) {
 
         stars.push(star);
     });
-
-
-    /* =====================================
-       RESPONSIVE RETINA RENDERING
-       ===================================== */
-
     function resizeGalaxy() {
 
         if (!scene.isConnected) return;
@@ -1412,11 +1347,6 @@ function createGalaxyScene(root, points) {
     );
 
     requestAnimationFrame(resizeGalaxy);
-
-
-    /* =====================================
-       ORIGINAL STAR REVEAL
-       ===================================== */
 
     function revealStars() {
         window.archiveSound?.("galaxy");
@@ -1469,10 +1399,6 @@ function createGalaxyScene(root, points) {
         revealStars
     };
 }
-
-    /* =====================================
-       CRASH EFFECT
-       ===================================== */
 
     window.createCrashEffect = function () {
 
@@ -1587,8 +1513,6 @@ function createGalaxyScene(root, points) {
 
         window.addEventListener("resize", resize);
 
-        /* Create ASCII grid */
-
         const spacingX = Math.max(
             8,
             Math.sqrt(w * h / 8500)
@@ -1617,8 +1541,6 @@ function createGalaxyScene(root, points) {
         particles.sort(
             (a, b) => a.threshold - b.threshold
         );
-
-        /* Capture chat interface */
 
         function captureInterface() {
 
@@ -1658,8 +1580,6 @@ function createGalaxyScene(root, points) {
                 });
             });
         }
-
-        /* Error messages */
 
         function spawnError(text = null, personal = false) {
 
@@ -1815,8 +1735,6 @@ function createGalaxyScene(root, points) {
             }
         }
 
-        /* Corrupt chat text */
-
         function corruptText(level) {
 
             if (!chat || reduced) return;
@@ -1858,8 +1776,6 @@ function createGalaxyScene(root, points) {
                     corrupted;
             });
         }
-
-        /* Localized glitch bands */
 
         function updateGlitches(level, now) {
 
@@ -1959,8 +1875,6 @@ function createGalaxyScene(root, points) {
             }
         }
 
-        /* Interface dissolves into characters */
-
         function drawInterface(level, now) {
 
             if (reduced || level <= 0) return;
@@ -2035,8 +1949,6 @@ function createGalaxyScene(root, points) {
             }
         }
 
-        /* Characters appear one by one */
-
         function drawBinary(level, frozen, now) {
 
             if (level <= 0) return;
@@ -2103,10 +2015,6 @@ function createGalaxyScene(root, points) {
                 );
             }
         }
-
-        /* =====================================
-           HAPPY BIRTHDAY — GHOST SIGNAL
-           ===================================== */
 
         const terminalSymbols = "#%+*░▒▓";
 
@@ -2273,10 +2181,6 @@ function createGalaxyScene(root, points) {
             ctx.restore();
         }
 
-        /* =====================================
-           GALAXY RECONSTRUCTION
-           ===================================== */
-
         const transitionCount =
             w <= 600 ? 1600 : 2600;
 
@@ -2348,10 +2252,6 @@ function createGalaxyScene(root, points) {
             };
         }
 
-        /* =====================================
-           MAIN ANIMATION
-           ===================================== */
-
         function animate(now) {
 
             if (now - previousFrame < 33) {
@@ -2363,8 +2263,6 @@ function createGalaxyScene(root, points) {
             previousFrame = now;
 
             ctx.clearRect(0, 0, w, h);
-
-            /* PHASE 1 — CORRUPTION */
 
             if (mode === "corrupt") {
 
@@ -2458,8 +2356,6 @@ function createGalaxyScene(root, points) {
                     }
                 }
             }
-
-            /* PHASE 2 — COLLAPSE */
 
             else if (mode === "collapse") {
 
@@ -2603,8 +2499,6 @@ function createGalaxyScene(root, points) {
                 }
             }
 
-            /* PHASE 3 — RECONSTRUCTION */
-
             else if (mode === "morph") {
 
                 const duration = reduced
@@ -2651,8 +2545,6 @@ function createGalaxyScene(root, points) {
                 ctx.fillRect(0, 0, w, h);
 
                 ctx.globalAlpha = 1;
-
-                /* Remaining red ASCII */
 
                 ctx.font = "10px monospace";
                 ctx.textAlign = "center";
@@ -2726,8 +2618,6 @@ function createGalaxyScene(root, points) {
 
                 ctx.fillStyle = core;
                 ctx.fillRect(0, 0, w, h);
-
-                /* ASCII particles move into position */
 
                 for (const p of transitionPoints) {
 
@@ -2852,10 +2742,6 @@ function createGalaxyScene(root, points) {
 
         requestAnimationFrame(animate);
 
-        /* =====================================
-           PUBLIC CRASH CONTROLLER
-           ===================================== */
-
         const controller = {
 
             setIntensity(value) {
@@ -2910,10 +2796,6 @@ function createGalaxyScene(root, points) {
         return controller;
     };
 
-    /* =====================================
-       GALAXY PREVIEW
-       ===================================== */
-
     window.startBouquet = function () {
 
         if (
@@ -2925,10 +2807,6 @@ function createGalaxyScene(root, points) {
         crash.setIntensity(1);
         crash.collapse();
     };
-
-    /* =====================================
-       INSTANT GALAXY PREVIEW
-       ===================================== */
 
     window.startGalaxyPreview = function () {
 
