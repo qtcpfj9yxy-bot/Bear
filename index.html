@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,8 +10,17 @@
 
     <title>BEAR</title>
 
-    <link rel="stylesheet" href="style.css?v=2">
-    <link rel="stylesheet" href="stars.css">
+    <script>
+        const version = Date.now();
+
+        ["style.css", "stars.css"].forEach(file => {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = file + "?v=" + version;
+            document.head.appendChild(link);
+        });
+    </script>
+
     <link rel="manifest" href="manifest.json">
 
     <meta name="apple-mobile-web-app-capable"
@@ -58,32 +68,37 @@
             <span id="chat-status">iMessage</span>
         </header>
 
-        <div id="chat-messages">
-            <div class="message bot">
-                hey, ure up?
-            </div>
-        </div>
+        <div id="chat-messages"></div>
 
-        <form id="chat-form">
-
-            <input
-                type="text"
-                id="chat-input"
-                placeholder="iMessage"
-                autocomplete="off">
-
-            <button type="submit"
-                aria-label="Send message">
-                ↑
-            </button>
-
-        </form>
+        <form id="chat-form" hidden></form>
 
     </section>
 
-    <script src="stars.js"></script>
-    <script src="bouquet.js"></script>
-    <script src="script.js?v=2"></script>
+    <script>
+        async function loadScripts() {
+            const files = [
+                "stars.js",
+                "bouquet.js",
+                "script.js"
+            ];
+
+            for (const file of files) {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement("script");
+
+                    script.src = file + "?v=" + version;
+                    script.onload = resolve;
+                    script.onerror = reject;
+
+                    document.body.appendChild(script);
+                });
+            }
+        }
+
+        loadScripts().catch(error => {
+            console.error("BEAR loading error:", error);
+        });
+    </script>
 
 </body>
 
