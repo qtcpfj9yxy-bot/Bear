@@ -1,83 +1,46 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-    <title>BEAR</title>
-
-    <script>
-        const version = Date.now();
-
-        ["style.css", "stars.css"].forEach(file => {
-            const link = document.createElement("link");
-            link.rel = "stylesheet";
-            link.href = file + "?v=" + version;
-            document.head.appendChild(link);
-        });
-    </script>
-
-    <link rel="manifest" href="manifest.json">
-
-    <meta name="apple-mobile-web-app-capable"
-        content="yes">
-
-    <meta name="apple-mobile-web-app-status-bar-style"
-        content="black">
-
-    <meta name="apple-mobile-web-app-title"
-        content="ARCHIVE">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BEAR</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="ARCHIVE">
+<script>
+const version = Date.now();
+for (const file of ["style.css", "stars.css"]) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = file + "?v=" + version;
+    document.head.appendChild(link);
+}
+</script>
 </head>
-
 <body>
-
-    <div id="terminal" hidden>
-        <div id="log"></div>
-    </div>
-
-    <section id="chat-screen" hidden>
-
-        <header class="chat-header">
-            <h2>+1 (202) 555-0147</h2>
-            <span id="chat-status">iMessage</span>
-        </header>
-
-        <div id="chat-messages"></div>
-
-        <form id="chat-form" hidden></form>
-
-    </section>
-
-    <script>
-        async function loadScripts() {
-            const files = [
-                "stars.js",
-                "bouquet.js",
-                "script.js"
-            ];
-
-            for (const file of files) {
-                await new Promise((resolve, reject) => {
-                    const script = document.createElement("script");
-
-                    script.src = file + "?v=" + version;
-                    script.onload = resolve;
-                    script.onerror = reject;
-
-                    document.body.appendChild(script);
-                });
-            }
-        }
-
-        loadScripts().catch(error => {
-            console.error("BEAR loading error:", error);
+<div id="terminal" hidden><div id="log"></div></div>
+<section id="chat-screen" hidden>
+    <header class="chat-header">
+        <h2>+1 (202) 555-0147</h2>
+        <span id="chat-status">iMessage</span>
+    </header>
+    <div id="chat-messages"></div>
+    <form id="chat-form" hidden></form>
+</section>
+<script>
+async function loadScripts() {
+    for (const file of ["stars.js", "bouquet.js", "script.js"]) {
+        await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = file + "?v=" + version;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.body.appendChild(script);
         });
-    </script>
-
+    }
+}
+loadScripts().catch(error => console.error("BEAR loading error:", error));
+</script>
 </body>
-
 </html>
