@@ -26,56 +26,34 @@ case 'paper':noise(.65,.13,1300,500);noise(.5,.1,2400,800,.4);noise(.35,.09,1800
 })();
 
 
-const chat = document.getElementById('chat-screen'), messages = document.getElementById('chat-messages'), form = document.getElementById('chat-form'), input = document.getElementById('chat-input');
-const sleep = ms => new Promise(r=>setTimeout(r,ms));
-let stage=0,busy=false,finished=false;
-const key='LUCKYTOHAVEYOU';
-function sound(name){window.archiveSound?.(name);}
+
+const chat=document.getElementById('chat-screen'), messages=document.getElementById('chat-messages'), form=document.getElementById('chat-form');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let finished=false, stopped=false;
+const sound=n=>window.archiveSound?.(n);
+const css=document.createElement('style');css.textContent=`#chat-screen[hidden],#chat-form[hidden]{display:none!important}#chat-form{display:flex;flex-direction:column;align-items:stretch;gap:7px}#chat-form .choice{width:100%;height:auto;min-height:40px;border:1px solid #007aff;border-radius:19px;background:white;color:#007aff;font:inherit;padding:9px 14px;text-align:center}#chat-form .choice:active{background:#007aff;color:white}#chat-form .password{display:flex;gap:8px}#chat-form .password input{flex:1;min-width:0;border:1px solid #c9c9ce;border-radius:20px;padding:10px;font-size:16px;color:#171717;background:white}.chat-header:before{content:'';background:radial-gradient(circle at 50% 34%,white 0 16%,transparent 17%),radial-gradient(ellipse at 50% 86%,white 0 33%,transparent 34%),linear-gradient(#b8bec8,#858d9c)}.gift-snow{position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;pointer-events:none}`;document.head.append(css);
 function scroll(){messages.scrollTop=messages.scrollHeight;}
-function add(text,who='bot'){const el=document.createElement('div');el.className='message '+who;el.textContent=text;messages.append(el);scroll();if(who==='bot')sound('message');if(who==='user')sound('sent');return el;}
-async function reply(text){const dots=add('','typing');dots.innerHTML='<i></i><i></i><i></i>';await sleep(Math.min(1900,650+text.length*18));dots.remove();add(text);}
-function lock(v){busy=v;form.querySelector('button').disabled=v;}
-function attachment(){if(document.querySelector('.gift-file'))return;const b=document.createElement('button');b.className='gift-file';b.innerHTML='<span class="file-icon" style="font-family: Apple Color Emoji, sans-serif">📄</span><span><strong>something_for_you.zip</strong><small>Protected file · Tap to open</small></span>';b.onclick=()=>{if(!busy&&!finished)showCipher();};messages.append(b);sound('message');scroll();}
-let identityQuestions=0, hintCount=0, salad=false, askedPassword=0;
-async function respond(text){
- const s=text.toLowerCase().replace(/[’‘]/g,"'");
- const say=async (...lines)=>{for(const line of lines)await reply(line);};
- const has=re=>re.test(s);
- if(has(/scam|spam|phishing/)){await say('NOOO ofc not');return;}
- if(has(/how.*(number|contact)|where.*(number|contact)|who.*gave/)){await say('a little birdie told me');return;}
- if(stage>=4){
-  if(salad&&has(/serious|fr|for real|really/)){salad=false;await say('I am :)');return;}
-  if(has(/what.*(caesar|cipher)|what.*decipher/)){salad=true;await say('a salad.');return;}
-  if(has(/password|passcode|answer|tell me the code/)&&!has(/hint/)){if(askedPassword++===0)await say('HELL NAH GO ASK UR GF FOR IT');else await say('shift the letters back by 3');return;}
-  if(has(/hint|help|stuck|how|can.t|doesn.t work|wrong|confus|idk/)){const hints=['shift each letter back by three','U R D U M B','KRZ becomes HOW','OXFNB becomes LUCKY','try decoding one word at a time :)'];await say(hints[Math.min(hintCount++,hints.length-1)]);return;}
-  if(has(/what.*(letter|file|inside)|what is it/)){await say('Just decipher it.');return;}
-  if(has(/later|not now|busy|wait/)){await say('okay okay, take ur time');return;}
-  if(has(/thank|thx/)){await say('hehe :)');return;}
-  await say('just open it.');return;
- }
- if(identityQuestions<3 && has(/who.*(this|you|u\b|dis)|your name|ur name|do i know|know (you|u\b)/)){
-  const lines=['hehe someone :) doesn’t matter',"persee...but that's not why I'm here right now","say I'm a delivery guy?"];
-  await say(lines[Math.min(identityQuestions++,2)]);stage=Math.max(stage,Math.min(identityQuestions,3));return;
- }
- if(stage===0){stage=1;if(has(/sleeping|not awake|^no\b/))await say('Haha funny. I see you boy 👀');else if(has(/tired|sleepy/))await say('ohh okay, won’t take long');else await say('hehe someone :) doesn’t matter');return;}
- if(stage===1){stage=2;await say("persee...but that's not why I'm here right now");return;}
- if(stage===2){stage=3;await say("say I'm a delivery guy?");return;}
- if(stage===3){stage=4;await say('SHHH! Just listen','I have a letter for you.');attachment();await say('just open it.');return;}
-}
-form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||busy||finished)return;input.value='';add(text,'user');lock(true);try{await respond(text);}finally{if(!finished)lock(false);}});
-function showCipher(){if(document.querySelector('.gift-modal'))return;const modal=document.createElement('div');modal.className='gift-modal';modal.innerHTML=`<section><button class="gift-close" aria-label="Close">×</button><div class="gift-lock" style="font-family: Apple Color Emoji, sans-serif; font-size:42px">📄</div><h2>Protected file</h2><p>Decode the message to open your gift.</p><div class="gift-code">KRZ OXFNB L DP WKDW BRX IRXQG PH</div><p>Caesar cipher · Key: 03</p><form><input aria-label="Decoded message" placeholder="Enter decoded message" autocomplete="off" autocorrect="off"><button type="submit">Open file</button><small aria-live="polite"></small></form></section>`;document.body.append(modal);modal.querySelector('.gift-close').onclick=()=>modal.remove();let tries=0;modal.querySelector('form').onsubmit=async e=>{e.preventDefault();const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');if(norm(modal.querySelector('input').value)!==norm(key)){modal.querySelector('small').textContent=++tries===1?'not quite, try again :)':tries===2?'shift each letter three places backward':'KRZ becomes HOW. OXFNB becomes LUCKY.';return;}if(finished)return;finished=true;lock(true);modal.remove();sound('unlock');await reply('there u go :)');await snowfall();};}
+function add(text,who='bot'){const e=document.createElement('div');e.className='message '+who;e.textContent=text;messages.append(e);scroll();if(who==='bot')sound('message');if(who==='user')sound('sent');return e;}
+async function say(...lines){for(const text of lines){const d=add('','typing');d.innerHTML='<i></i><i></i><i></i>';await sleep(Math.min(1800,550+text.length*17));d.remove();add(text);await sleep(160);}}
+function choose(options){form.hidden=false;form.replaceChildren();return new Promise(resolve=>options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='choice';b.textContent=text;b.onclick=()=>{form.replaceChildren();form.hidden=true;add(text,'user');resolve(i)};form.append(b)}));}
+async function exchange(options,replies){const i=await choose(options);if(replies[i])await say(replies[i]);return i;}
+function shutdown(){stopped=true;document.querySelectorAll('audio,video').forEach(a=>a.pause());const black=document.createElement('div');black.style.cssText='position:fixed;inset:0;background:black;z-index:2147483647';document.body.append(black);}
+async function attachment(){const b=document.createElement('button');b.className='gift-file';b.type='button';b.innerHTML='<span class="file-icon">📄</span><span><strong>something_for_you.zip</strong><small>Protected file · Tap to open</small></span>';messages.append(b);sound('message');scroll();await say('good luck btw :)');await new Promise(r=>{b.onclick=()=>{b.disabled=true;r()}});}
+async function cipher(){await exchange(['WHY IS THERE A PASSWORD','what’s the passworddd','bro i thought this was a present'],['HEHEHE','figure it out :)','IT IS???']);await say("can't make it THAT easy for u",'ever heard of a Caesar cipher?');await exchange(['OH I KNOW THIS','what the hell is a Caesar cipher','can u js give me the password'],['GOOD GOOD','a salad.','HELL NAH GO ASK UR GF FOR IT']);await say('okay okay',"i'll give u a hint.",'OXFNBWRKDYHBRX','3 steps backwards, no spaces :)');await password();}
+async function password(){while(!finished){const value=await new Promise(resolve=>{form.hidden=false;form.replaceChildren();const row=document.createElement('div');row.className='password';const input=document.createElement('input');input.placeholder='Enter password';input.autocomplete='off';input.autocapitalize='characters';input.spellcheck=false;const b=document.createElement('button');b.type='submit';b.textContent='↑';row.append(input,b);form.append(row);form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;form.onsubmit=null;form.hidden=true;resolve(input.value.trim())};});add(value,'user');if(value.toUpperCase().replace(/\s/g,'')==='LUCKYTOHAVEYOU'){finished=true;sound('unlock');await say('THERE WE GOOO','enjoy ur present :)');await snowfall();return;}await say('U R D U M B','try againnn');}}
+async function run(){await say('Good morning boo <3');while(await choose(['Morningg bby','GOOODMORNINGGG!!1111!!1','gm'])===2){await say('Yaudah gajadi dah.','Ngambek.');await choose(['EH IYA IYA MAAP']);}await say("SOOO how are u feelin'?");if(await choose(['SUUUUUUPER EXCITED',"feelin' like a sweet boy",'Ehh okay ig'])===2){await say('OH GITUUU','FINE! BYE.');await sleep(400);shutdown();return;}await say('as you should :)',"someone's getting old todayyy");await exchange(['SHUT UP IM STILL YOUNG','wiser, not older.',"where's my present tho"],['whatever helps u sleep at night','debatable.','DAMN SABAR DONG']);await say('eh',"today's about u, unfortunately.");await exchange(['AS IT SHOULD BE','everyday is about me wdym','unfortunately???'],['iya iyaaa','gede bgt egonya','salah ketik :)']);await say('i admire how much effort u put into the things u do','and i really hope all that hard work pays off','rooting for u alwaysss :)');await exchange(["THAT'S SO SWEET STOP",'doing my besttt :)',"don't make me emotional this early pls"],['HEHEHE','keep it up thennn','EH MAAF']);await say('ANYWAYYY','ready for ur present or what?');await exchange(['BEEN READY SINCE I WOKE UP','YES YES YES','depends, what did u get me?'],['someone’s impatienttt','OKAY OKAYYY','bukannya buka dulu 😭']);await say('here u gooo');await attachment();await cipher();}
 async function snowfall(){
- const c=document.createElement('canvas');c.className='gift-snow';document.body.append(c);
- const ctx=c.getContext('2d');if(!ctx){c.remove();chat.hidden=true;window.startGalaxyPreview?.();return;}
- let w,h,dpr;const resize=()=>{w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);};resize();window.addEventListener('resize',resize);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const smooth=(a,b,t)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x);};
- const flakes=Array.from({length:Math.min(1800,Math.max(550,Math.floor(w*h/650)))},()=>({x:Math.random(),y:-Math.random()*.7,v:.10+Math.random()*.16,r:5+Math.random()*8,p:Math.random()*6.28,depth:Math.random(),ch:['*','·','+','.'][Math.floor(Math.random()*4)],born:Math.random()*5}));
- const start=performance.now();let launched=false;
- await new Promise(resolve=>{function frame(now){const t=(now-start)/1000*(reduced?8:1);const cover=smooth(4,7.5,t),dark=smooth(7.5,10,t),reveal=smooth(10,13,t);ctx.clearRect(0,0,w,h);
- const base=Math.round(255-248*dark);ctx.fillStyle=`rgba(${base},${base},${Math.round(255-239*dark)},${cover})`;ctx.fillRect(0,0,w,h);
- const bank=smooth(2,7.5,t);if(t<7.5){ctx.fillStyle='rgba(255,255,255,.94)';ctx.beginPath();ctx.moveTo(0,h);for(let x=0;x<=w+12;x+=12)ctx.lineTo(x,h-bank*h+Math.sin(x/48)*5*bank);ctx.lineTo(w,h);ctx.fill();}
- ctx.textAlign='center';ctx.textBaseline='middle';for(const f of flakes){if(t<f.born)continue;const age=Math.min(t,7.5)-f.born;const x=f.x*w+Math.sin(age*.65+f.p)*12;const y=((f.y+age*f.v)%1.12)*h;const yy=y<0?y+h*1.12:y;const drift=Math.max(0,t-7.5)*f.depth*2;const alpha=smooth(f.born,f.born+.7,t)*(.35+f.depth*.55)*(1-reveal);const shade=Math.round(160+95*dark);ctx.fillStyle=`rgba(${shade},${Math.min(255,shade+12)},${Math.min(255,shade+25)},${alpha})`;ctx.font=`${f.r*(1-dark)+5*dark}px monospace`;ctx.fillText(f.ch,x,yy+drift);}
- if(t>=8&&!launched){launched=true;chat.hidden=true;window.startGalaxyPreview?.();}c.style.opacity=String(1-reveal);if(t<13)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});window.removeEventListener('resize',resize);c.remove();
-}
-const params=new URLSearchParams(location.search);document.getElementById('install-screen').hidden=true;document.getElementById('terminal').hidden=true;if(!params.has('galaxy')){chat.hidden=false;messages.innerHTML='<div class="chat-date">iMessage<br>Today</div>';if(params.has('snow')||params.has('crash')||params.has('bouquet')){finished=true;lock(true);snowfall();}else if(params.has('cipher')){stage=4;attachment();showCipher();}else{lock(true);reply('hey, ure up?').finally(()=>lock(false));}}
+const c=document.createElement('canvas');c.className='gift-snow';document.body.append(c);const ctx=c.getContext('2d');const launch=()=>{chat.hidden=true;window.startGalaxyPreview?.()};if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches){launch();c.remove();return;}
+const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(w*d);c.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+const rand=Math.random,clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};const palette=['#ffadc9','#a8cfff','#ffeda5','#c9b5ff','#a9e9ce','#f5c39f'],cosmic=['#635bff','#528fff','#b35bf6','#ee6ed1','#89aeff','#d8afff'];
+const cell=Math.max(12,Math.sqrt(w*h/1000)),nx=Math.ceil(w/cell),ny=Math.ceil(h/cell),cw=w/nx,ch=h/ny;
+const pile=document.createElement('canvas');pile.width=c.width;pile.height=c.height;const pc=pile.getContext('2d');pc.setTransform(d,0,0,d,0,0);
+const ps=[];for(let row=0;row<ny;row++)for(let j=0;j<nx;j++){const k=rand(),outer=k<.18,r=outer?.8+rand()*.65:Math.pow(rand(),.8),a=outer?rand()*6.28:(j%4)*Math.PI/2+r*6+(rand()-.5)*.6;ps.push({x:(j+.5)*cw,y:-ch-rand()*h*.35,tx:(j+.5)*cw,ty:h-(row+.5)*ch,born:1.2+row/ny*1.8+rand()*.3,v:20,rot:rand()*6.28,spin:(rand()-.5)*5,ci:Math.floor(rand()*6),r,a,outer,rest:false,bounce:false})}
+const flakes=Array.from({length:70},()=>({x:rand()*w,y:rand()*h,v:35+rand()*50,phase:rand()*6.28}));let settled=0,morph=null,launched=false,last=performance.now(),start=last;
+await new Promise(resolve=>{function frame(now){const t=(now-start)/1000,dt=Math.min(.05,(now-last)/1000);last=now;ctx.clearRect(0,0,w,h);ctx.fillStyle='#050611';ctx.fillRect(0,0,w,h);if(t<.7)c.style.opacity=String(ease(t/.7));else c.style.opacity='1';
+if(morph===null){ctx.globalAlpha=1;ctx.drawImage(pile,0,0,w,h);ctx.font='12px monospace';ctx.fillStyle='#eef4ff';ctx.globalAlpha=1-ease((t-1.3)/1.5);for(const f of flakes){f.y=(f.y+f.v*dt)%h;ctx.fillText('*',f.x+Math.sin(t+f.phase)*8,f.y)}ctx.globalAlpha=1;
+for(const p of ps){if(p.rest||t<p.born)continue;p.v=Math.min(1800,p.v+dt*1800);p.y+=p.v*dt;p.rot+=p.spin*dt;if(p.y>=p.ty&&p.v>0){p.y=p.ty;if(!p.bounce){p.v=-Math.min(100,p.v*.12);p.bounce=true}else{p.rest=true;settled++;pc.fillStyle=palette[p.ci];pc.fillRect(p.tx-cw/2-.5,p.ty-ch/2-.5,cw+1,ch+1);continue}}ctx.save();ctx.translate(p.x+Math.sin(t*3+p.rot)*cw*.2,p.y);ctx.rotate(p.rot);ctx.fillStyle=palette[p.ci];ctx.fillRect(-cw*.48,-ch*.48,cw*.96,ch*.96);ctx.restore();}
+if(settled===ps.length){morph=now;}}
+else{const elapsed=(now-morph)/1000,q=ease((elapsed-.15)/2.8),R=Math.min(w,h)*.43;ctx.textAlign='center';ctx.textBaseline='middle';for(const p of ps){const a=p.a+(1-q)*3.2;const x=p.tx*(1-q)+(w/2+Math.cos(a)*p.r*R)*q,y=p.ty*(1-q)+(h/2+Math.sin(a)*p.r*R*(p.outer?1:.76))*q;ctx.fillStyle=q<.45?palette[p.ci]:p.outer?'#e1eaff':cosmic[p.ci];const size=cell*(1-q)+3*q;ctx.globalAlpha=1-q*.25;if(q<.55)ctx.fillRect(x-size/2,y-size/2,size+1,size+1);else{ctx.font=(p.outer?7:5)+'px monospace';ctx.fillText(p.outer?'✦':'+',x,y)}}ctx.globalAlpha=1;if(elapsed>2.5&&!launched){launched=true;launch();sound('galaxy')}if(launched)c.style.opacity=String(1-ease((elapsed-2.5)/.8));if(elapsed>3.35){resolve();return;}}
+requestAnimationFrame(frame)}requestAnimationFrame(frame)});c.remove();}
+const params=new URLSearchParams(location.search);document.getElementById('install-screen').hidden=true;document.getElementById('terminal').hidden=true;form.hidden=true;form.onsubmit=e=>e.preventDefault();if(!params.has('galaxy')){chat.hidden=false;messages.innerHTML='<div class="chat-date">iMessage<br>Today</div>';if(params.has('snow')||params.has('crash')||params.has('bouquet')){finished=true;snowfall()}else if(params.has('cipher')){cipher()}else{run()}}else chat.hidden=true;
