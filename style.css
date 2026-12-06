@@ -572,3 +572,7 @@ body::before {
 #chat-form { background: transparent; }
 .chat-header { background: rgba(247,247,248,.92); }
 @media (prefers-reduced-motion: reduce) { #chat-screen::before { animation: none; opacity: .35; } }
+#install-screen {
+    display: none !important;
+    visibility: hidden !important;
+}
